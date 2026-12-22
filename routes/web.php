@@ -2,8 +2,6 @@
 
 use Illuminate\Support\Facades\Route;
 
-
-// Route::view('/', 'welcome')->name('home');
 Route::livewire(" / ", 'pages::frontend.email_lookup')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {

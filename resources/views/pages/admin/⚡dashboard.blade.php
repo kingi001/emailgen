@@ -2,7 +2,9 @@
 
 use App\Models\EmailLookupLog;
 use App\Models\StudentEmailRecord;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Crypt;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -64,6 +66,21 @@ new #[Layout('layouts::app')] #[Title('Email Portal Dashboard | BMA ICT Admin')]
             '30d' => now()->subDays(30),
             default => now()->subDays(7),
         };
+    }
+
+    public function decryptInitialPassword(StudentEmailRecord $student): ?string
+    {
+        try {
+            $raw = $student->initial_password_encrypted;
+
+            if (blank($raw)) {
+                return null;
+            }
+
+            return Crypt::decryptString($raw);
+        } catch (DecryptException) {
+            return null;
+        }
     }
 
     #[Computed]
@@ -153,6 +170,37 @@ new #[Layout('layouts::app')] #[Title('Email Portal Dashboard | BMA ICT Admin')]
 ?>
 
 <div class="min-h-screen bg-slate-50/70">
+    @php
+    $loginToast = session()->pull('toast');
+    @endphp
+
+    @if ($loginToast)
+    <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 4500)" x-show="show"
+        x-transition:enter="transition ease-out duration-200" x-transition:enter-start="-translate-y-2 opacity-0"
+        x-transition:enter-end="translate-y-0 opacity-100" x-transition:leave="transition ease-in duration-200"
+        x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" role="status" aria-live="polite"
+        class="fixed top-5 right-5 z-[60] flex max-w-sm items-start gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3 shadow-lg ring-1 ring-[#005f82]/10">
+        <span
+            class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200">
+            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+        </span>
+
+        <div class="min-w-0 flex-1 text-xs">
+            <p class="font-extrabold text-[#005f82]">{{ $loginToast['title'] ?? 'Success' }}</p>
+            <p class="mt-0.5 text-slate-600">{{ $loginToast['message'] ?? 'You are logged in.' }}</p>
+        </div>
+
+        <button type="button" @click="show = false"
+            class="cursor-pointer rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+            aria-label="Dismiss notification">
+            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        </button>
+    </div>
+    @endif
     {{-- Sticky BMA Admin Header --}}
     <header class="sticky top-0 z-50 w-full overflow-hidden border-b border-white/15 bg-[#009ED8] shadow-md">
         <div class="pointer-events-none absolute inset-0 opacity-15">
@@ -160,10 +208,12 @@ new #[Layout('layouts::app')] #[Title('Email Portal Dashboard | BMA ICT Admin')]
             <div class="absolute -right-5 -bottom-32 h-72 w-72 rounded-full border-[20px] border-white"></div>
         </div>
 
-        <div class="relative mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-1.5 sm:px-6 lg:px-8">
-            <div class="flex min-w-0 items-center gap-3.5">
+        <div
+            class="relative mx-auto flex max-w-6xl flex-col gap-2.5 px-4 py-2.5 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+            {{-- Brand --}}
+            <div class="flex min-w-0 items-center gap-3 sm:gap-3.5">
                 <div
-                    class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/40 bg-gradient-to-br from-white via-white to-sky-50 p-1 shadow-md shadow-[#005a7d]/30 ring-2 ring-white/15 sm:h-14 sm:w-14">
+                    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/40 bg-gradient-to-br from-white via-white to-sky-50 p-1 shadow-md shadow-[#005a7d]/30 ring-2 ring-white/15 sm:h-14 sm:w-14">
                     <img src="{{ asset('images/BMA_Logo.png') }}" alt="Bandari Maritime Academy Logo"
                         class="h-full w-full object-contain"
                         onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
@@ -173,45 +223,47 @@ new #[Layout('layouts::app')] #[Title('Email Portal Dashboard | BMA ICT Admin')]
                     </div>
                 </div>
 
-                <div class="min-w-0">
+                <div class="min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-2">
                         <h1
-                            class="truncate text-sm font-extrabold leading-tight tracking-wide text-white sm:text-lg md:text-xl">
+                            class="text-base font-extrabold leading-tight tracking-wide text-white sm:text-lg md:text-xl">
                             Student Email Portal Console
                         </h1>
                         <span
-                            class="hidden items-center rounded-full border border-white/20 bg-white/10 px-2 py-0.5 text-[10px] font-bold text-[#F4C542] sm:inline-flex">
+                            class="inline-flex items-center rounded-full border border-white/20 bg-white/10 px-2 py-0.5 text-[10px] font-bold text-[#F4C542]">
                             Local DB Mode
                         </span>
                     </div>
                     <div class="mt-0.5 flex items-center gap-2">
                         <div class="h-[2px] w-6 shrink-0 rounded-full bg-[#F4C542]"></div>
                         <p
-                            class="truncate text-[10px] font-semibold uppercase tracking-[0.16em] text-white/90 sm:text-[11px]">
-                            Bandari Maritime Academy · ICT Division
+                            class="truncate text-[10px] font-semibold uppercase tracking-[0.14em] text-white/90 sm:text-[11px] sm:tracking-[0.16em]">
+                            Bandari Maritime Academy &middot; ICT Division
                         </p>
                     </div>
                 </div>
             </div>
 
-            <div class="flex shrink-0 items-center gap-2">
+            {{-- Actions --}}
+            <div class="flex w-full flex-wrap items-center gap-2 md:w-auto md:shrink-0 md:flex-nowrap">
                 {{-- @can('emailgen.import') --}}
                 <a href="{{ route('admin.emailgen.import') }}"
-                    class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#F4C542] bg-[#005f82] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#F4C542] hover:text-[#004b66]">
-                    <span>Import Student Emails</span>
+                    class="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#F4C542] bg-[#005f82] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#F4C542] hover:text-[#004b66] md:flex-none">
+                    <span class="truncate">Import Student Emails</span>
                 </a>
                 {{-- @endcan --}}
 
                 <a href="{{ url('/') }}"
-                    class="hidden cursor-pointer items-center rounded-lg border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-white/20 sm:inline-flex">
+                    class="inline-flex cursor-pointer items-center justify-center rounded-lg border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-white/20">
                     <span>Public Lookup</span>
                 </a>
 
                 <form method="POST" action="{{ route('logout') }}" class="inline">
                     @csrf
                     <button type="submit"
-                        class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-rose-200/40 bg-rose-600/85 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-rose-600 focus:outline-none focus:ring-2 focus:ring-rose-300/60">
-                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-rose-200/40 bg-rose-600/85 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-rose-600 focus:outline-none focus:ring-2 focus:ring-rose-300/60">
+                        <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                            stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                         </svg>
@@ -223,38 +275,6 @@ new #[Layout('layouts::app')] #[Title('Email Portal Dashboard | BMA ICT Admin')]
     </header>
 
     <main class="mx-auto max-w-6xl space-y-4 px-4 py-4 sm:px-6 sm:py-5 lg:px-8">
-
-        @php
-        $loginToast = session()->pull('toast');
-        @endphp
-
-        @if ($loginToast)
-        <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 4500)" x-show="show"
-            x-transition:enter="transition ease-out duration-200" x-transition:enter-start="translate-y-2 opacity-0"
-            x-transition:enter-end="translate-y-0 opacity-100" x-transition:leave="transition ease-in duration-200"
-            x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" role="status" aria-live="polite"
-            class="fixed bottom-5 right-5 z-[60] flex max-w-sm items-start gap-3 rounded-xl border border-emerald-200 bg-white px-4 py-3 shadow-lg ring-1 ring-[#005f82]/10">
-            <span
-                class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200">
-                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                </svg>
-            </span>
-
-            <div class="min-w-0 flex-1 text-xs">
-                <p class="font-extrabold text-[#005f82]">{{ $loginToast['title'] ?? 'Success' }}</p>
-                <p class="mt-0.5 text-slate-600">{{ $loginToast['message'] ?? 'You are logged in.' }}</p>
-            </div>
-
-            <button type="button" @click="show = false"
-                class="cursor-pointer rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-                aria-label="Dismiss notification">
-                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-            </button>
-        </div>
-        @endif
         {{-- Controls Strip --}}
         <div
             class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#009ED8]/25 bg-white px-4 py-2 shadow-2xs">
@@ -370,8 +390,9 @@ new #[Layout('layouts::app')] #[Title('Email Portal Dashboard | BMA ICT Admin')]
                 class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-[#0077a3]/[0.04] px-4 py-3">
                 <div>
                     <h2 class="text-sm font-extrabold text-[#005f82]">Student Email Records</h2>
-                    <p class="text-[11px] text-slate-500">Search imported student accounts by admission number, name,
-                        email, org unit, or batch.</p>
+                    <p class="text-[11px] text-slate-500">
+                        Search imported student accounts by admission number, name, email, org unit, or batch.
+                    </p>
                 </div>
 
                 <div class="flex items-center gap-2">
@@ -403,12 +424,16 @@ new #[Layout('layouts::app')] #[Title('Email Portal Dashboard | BMA ICT Admin')]
                             <th class="px-4 py-2">Admission No.</th>
                             <th class="px-3 py-2">Student Name</th>
                             <th class="px-3 py-2">Email Address</th>
+                            <th class="px-3 py-2">Password</th>
                             <th class="px-3 py-2">Org Unit</th>
                             <th class="px-4 py-2 text-right">Batch</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @forelse ($this->studentRecords as $student)
+                        @php
+                        $password = $this->decryptInitialPassword($student);
+                        @endphp
                         <tr class="transition hover:bg-[#009ED8]/[0.03]">
                             <td class="whitespace-nowrap px-4 py-2">
                                 <div x-data="{ copied: false }" class="inline-flex items-center gap-1.5">
@@ -436,6 +461,28 @@ new #[Layout('layouts::app')] #[Title('Email Portal Dashboard | BMA ICT Admin')]
                                     </button>
                                 </div>
                             </td>
+                            <td class="whitespace-nowrap px-3 py-2">
+                                @if (filled($password))
+                                <div x-data="{ revealed: false, copied: false }"
+                                    class="inline-flex items-center gap-1.5">
+                                    <span class="font-mono text-slate-700"
+                                        x-text="revealed ? @js($password) : '••••••••'"></span>
+                                    <button type="button" @click="revealed = !revealed"
+                                        class="cursor-pointer rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-bold text-slate-500 hover:border-[#009ED8] hover:text-[#009ED8]">
+                                        <span x-show="!revealed">Show</span>
+                                        <span x-show="revealed" x-cloak>Hide</span>
+                                    </button>
+                                    <button type="button"
+                                        @click="navigator.clipboard.writeText(@js($password)); copied = true; setTimeout(() => copied = false, 1500)"
+                                        class="cursor-pointer rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-bold text-slate-500 hover:border-[#009ED8] hover:text-[#009ED8]">
+                                        <span x-show="!copied">Copy</span>
+                                        <span x-show="copied" x-cloak class="text-emerald-700">Copied</span>
+                                    </button>
+                                </div>
+                                @else
+                                <span class="font-mono text-[11px] text-slate-400">—</span>
+                                @endif
+                            </td>
                             <td class="px-3 py-2 font-mono text-[11px] text-slate-500">
                                 {{ $student->org_unit_path }}
                             </td>
@@ -445,7 +492,7 @@ new #[Layout('layouts::app')] #[Title('Email Portal Dashboard | BMA ICT Admin')]
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="5" class="px-4 py-8 text-center text-xs text-slate-400">
+                            <td colspan="6" class="px-4 py-8 text-center text-xs text-slate-400">
                                 No student records match your search.
                             </td>
                         </tr>
@@ -473,8 +520,7 @@ new #[Layout('layouts::app')] #[Title('Email Portal Dashboard | BMA ICT Admin')]
                         @disabled($this->studentRecords->onFirstPage())
                         class="inline-flex h-7 cursor-pointer items-center rounded-md border border-slate-200 bg-white
                         px-2 font-bold text-slate-600 transition hover:border-[#009ED8] hover:text-[#005f82]
-                        disabled:cursor-not-allowed disabled:opacity-40"
-                        >
+                        disabled:cursor-not-allowed disabled:opacity-40">
                         &larr; Prev
                     </button>
 
@@ -502,8 +548,7 @@ new #[Layout('layouts::app')] #[Title('Email Portal Dashboard | BMA ICT Admin')]
                         , 'border-[#005f82] bg-[#005f82] text-white shadow-2xs'=> $page === $current,
                         'border-slate-200 bg-white text-slate-600 hover:border-[#009ED8] hover:text-[#005f82]' => $page
                         !== $current,
-                        ])
-                        >
+                        ])>
                         {{ $page }}
                         </button>
                         @endfor
@@ -517,12 +562,11 @@ new #[Layout('layouts::app')] #[Title('Email Portal Dashboard | BMA ICT Admin')]
                             @endif
 
                             {{-- Next --}}
-                            <button type="button" wire:click="nextPage('studentsPage')" @disabled(!
-                                $this->studentRecords->hasMorePages())
+                            <button type="button" wire:click="nextPage('studentsPage')"
+                                @disabled(!$this->studentRecords->hasMorePages())
                                 class="inline-flex h-7 cursor-pointer items-center rounded-md border border-slate-200
                                 bg-white px-2 font-bold text-slate-600 transition hover:border-[#009ED8]
-                                hover:text-[#005f82] disabled:cursor-not-allowed disabled:opacity-40"
-                                >
+                                hover:text-[#005f82] disabled:cursor-not-allowed disabled:opacity-40">
                                 Next &rarr;
                             </button>
                 </nav>

@@ -132,10 +132,12 @@ new #[Layout('layouts::app')] #[Title('BMA Student Email Portal | Bandari Mariti
             <div class="absolute -right-5 -bottom-32 h-72 w-72 rounded-full border-[20px] border-white"></div>
         </div>
 
-        <div class="relative mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-1.5 sm:px-8 lg:px-10">
-            <div class="flex min-w-0 items-center gap-4">
+        <div
+            class="relative mx-auto flex max-w-6xl flex-col gap-3 px-4 py-2.5 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-10">
+            {{-- Brand --}}
+            <div class="flex min-w-0 items-center gap-3 sm:gap-4">
                 <div
-                    class="group relative flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-white/40 bg-gradient-to-br from-white via-white to-sky-50 p-1.5 shadow-md shadow-[#005a7d]/30 ring-2 ring-white/15 transition-all duration-300 hover:scale-105 hover:ring-white/25 sm:h-16 sm:w-16">
+                    class="group relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/40 bg-gradient-to-br from-white via-white to-sky-50 p-1 shadow-md shadow-[#005a7d]/30 ring-2 ring-white/15 transition-all duration-300 hover:scale-105 hover:ring-white/25 sm:h-14 sm:w-14 md:h-16 md:w-16 md:p-1.5">
                     <img src="{{ asset('images/BMA_Logo.png') }}" alt="Bandari Maritime Academy Logo"
                         class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
                         onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
@@ -145,10 +147,10 @@ new #[Layout('layouts::app')] #[Title('BMA Student Email Portal | Bandari Mariti
                     </div>
                 </div>
 
-                <div class="min-w-0">
+                <div class="min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-2">
                         <h1
-                            class="truncate text-sm font-extrabold leading-tight tracking-wide text-white sm:text-xl md:text-2xl">
+                            class="text-base font-extrabold leading-tight tracking-wide text-white sm:text-xl md:text-2xl">
                             BMA Student Email Portal
                         </h1>
                         <span
@@ -162,10 +164,10 @@ new #[Layout('layouts::app')] #[Title('BMA Student Email Portal | Bandari Mariti
                         </span>
                     </div>
 
-                    <div class="mt-1 flex items-center gap-2">
-                        <div class="h-[2px] w-8 shrink-0 rounded-full bg-[#F4C542]"></div>
+                    <div class="mt-0.5 flex items-center gap-2 sm:mt-1">
+                        <div class="h-[2px] w-6 shrink-0 rounded-full bg-[#F4C542] sm:w-8"></div>
                         <p
-                            class="truncate text-[10px] font-semibold uppercase tracking-[0.18em] text-white/90 sm:text-xs">
+                            class="truncate text-[10px] font-semibold uppercase tracking-[0.14em] text-white/90 sm:text-xs sm:tracking-[0.18em]">
                             Bandari Maritime Academy
                         </p>
                     </div>
@@ -177,9 +179,10 @@ new #[Layout('layouts::app')] #[Title('BMA Student Email Portal | Bandari Mariti
                 </div>
             </div>
 
-            <div class="flex shrink-0 items-center gap-2.5">
+            {{-- Actions --}}
+            <div class="flex w-full items-center gap-2 md:w-auto md:shrink-0 md:gap-2.5">
                 <div
-                    class="hidden items-center gap-3 rounded-xl border border-white/20 bg-[#0077a3]/45 px-3.5 py-2 backdrop-blur-sm transition hover:bg-[#0077a3]/60 md:flex">
+                    class="hidden items-center gap-3 rounded-xl border border-white/20 bg-[#0077a3]/45 px-3.5 py-2 backdrop-blur-sm transition hover:bg-[#0077a3]/60 lg:flex">
                     <div
                         class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/25">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-white" fill="none"
@@ -189,40 +192,38 @@ new #[Layout('layouts::app')] #[Title('BMA Student Email Portal | Bandari Mariti
                         </svg>
                     </div>
                     <div>
-                        <p class="text-xs font-bold leading-tight text-white">@bma.ac.ke Mail</p>
+                        <p class="text-xs font-bold leading-tight text-white">@student.bma.ac.ke Mail</p>
                         <p class="mt-0.5 text-[11px] leading-tight text-white/85">Student lookup</p>
                     </div>
                 </div>
 
                 @auth
-                {{-- @can('emailgen.view') --}}
                 <a href="{{ route('admin.dashboard') }}" wire:navigate
-                    class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3 py-2 text-xs font-bold text-white transition hover:bg-white/20">
-                    <svg class="h-3.5 w-3.5 text-[#F4C542]" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                        stroke-width="2">
+                    class="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3 py-2 text-xs font-bold text-white transition hover:bg-white/20 md:flex-none">
+                    <svg class="h-3.5 w-3.5 shrink-0 text-[#F4C542]" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round"
                             d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
                     </svg>
-                    <span>Admin Dashboard</span>
+                    <span class="truncate">Admin Dashboard</span>
                 </a>
-                {{-- @endcan --}}
                 @else
                 <a href="{{ route('login') }}"
-                    class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3 py-2 text-xs font-bold text-white transition hover:bg-white/20">
-                    <svg class="h-3.5 w-3.5 text-[#F4C542]" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                        stroke-width="2">
+                    class="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3 py-2 text-xs font-bold text-white transition hover:bg-white/20 md:flex-none">
+                    <svg class="h-3.5 w-3.5 shrink-0 text-[#F4C542]" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round"
                             d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
                     </svg>
-                    <span>Admin Login</span>
+                    <span class="truncate">Admin Login</span>
                 </a>
                 @endauth
 
                 <a href="https://mail.google.com" target="_blank" rel="noopener"
-                    class="group inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-[#F4C542] bg-[#005f82] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#F4C542] hover:text-[#004b66] focus:outline-none focus:ring-2 focus:ring-[#F4C542]/60">
+                    class="group inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#F4C542] bg-[#005f82] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#F4C542] hover:text-[#004b66] focus:outline-none focus:ring-2 focus:ring-[#F4C542]/60 md:flex-none">
                     <span>Gmail</span>
-                    <svg class="h-3.5 w-3.5 text-[#F4C542] transition-colors group-hover:text-[#004b66]" fill="none"
-                        stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                    <svg class="h-3.5 w-3.5 shrink-0 text-[#F4C542] transition-colors group-hover:text-[#004b66]"
+                        fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round"
                             d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                     </svg>
@@ -240,7 +241,7 @@ new #[Layout('layouts::app')] #[Title('BMA Student Email Portal | Bandari Mariti
                 <span>Verify your admission number and last name to retrieve your registered <strong
                         class="text-[#005f82]">@bma.ac.ke</strong> email address.</span>
             </div>
-            <span class="font-mono text-[11px] font-semibold text-[#0077a3]">studentmail.bma.ac.ke</span>
+            <span class="font-mono text-[11px] font-semibold text-[#0077a3]">@student.bma.ac.ke</span>
         </div>
 
         <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
@@ -384,7 +385,6 @@ new #[Layout('layouts::app')] #[Title('BMA Student Email Portal | Bandari Mariti
                             <span class="font-semibold text-slate-800">{{ $result['full_name'] }}</span>
                         </div>
                         @endif
-
                         <div>
                             <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Official
                                 Student Email</span>
@@ -426,8 +426,8 @@ new #[Layout('layouts::app')] #[Title('BMA Student Email Portal | Bandari Mariti
                             No initial password is stored for this record. Use
                             <a href="https://accounts.google.com/signin/recovery" target="_blank" rel="noopener"
                                 class="font-bold underline">Google Recovery</a>
-                            or contact <a href="mailto:ictsupport@bma.ac.ke"
-                                class="font-bold underline">ictsupport@bma.ac.ke</a>.
+                            or contact <a href="mailto:helpdesk@bma.ac.ke"
+                                class="font-bold underline">helpdesk@bma.ac.ke</a>.
                         </div>
                         @endif
 
@@ -517,8 +517,8 @@ new #[Layout('layouts::app')] #[Title('BMA Student Email Portal | Bandari Mariti
                             <div>
                                 <p class="font-bold text-[#005f82]">Record Not Found or Need Assistance?</p>
                                 <p class="text-[11px] text-slate-600">
-                                    Contact the ICT Helpdesk at <a href="mailto:ictsupport@bma.ac.ke"
-                                        class="font-bold text-[#0077a3] hover:underline">ictsupport@bma.ac.ke</a> with
+                                    Contact the ICT Helpdesk at <a href="mailto:helpdesk@bma.ac.ke"
+                                        class="font-bold text-[#0077a3] hover:underline">helpdesk@bma.ac.ke</a> with
                                     your admission letter.
                                 </p>
                             </div>
