@@ -437,7 +437,6 @@ new #[Layout('layouts::app')] #[Title('BMA Student Email Portal | Bandari Mariti
                 </div>
                 @endif
             </div>
-
             {{-- Right Column --}}
             <div class="lg:col-span-7">
                 <div class="overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-2xs">
@@ -463,7 +462,6 @@ new #[Layout('layouts::app')] #[Title('BMA Student Email Portal | Bandari Mariti
                                 </p>
                             </div>
                         </li>
-
                         <li class="flex items-start gap-3 px-4 py-2.5 transition hover:bg-[#009ED8]/[0.04] sm:px-5">
                             <span
                                 class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#005f82] text-[10px] font-bold text-[#F4C542]">2</span>
@@ -474,7 +472,6 @@ new #[Layout('layouts::app')] #[Title('BMA Student Email Portal | Bandari Mariti
                                     registered email address.</p>
                             </div>
                         </li>
-
                         <li class="flex items-start gap-3 px-4 py-2.5 transition hover:bg-[#009ED8]/[0.04] sm:px-5">
                             <span
                                 class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#005f82] text-[10px] font-bold text-[#F4C542]">3</span>
@@ -487,7 +484,6 @@ new #[Layout('layouts::app')] #[Title('BMA Student Email Portal | Bandari Mariti
                                 </p>
                             </div>
                         </li>
-
                         <li class="flex items-start gap-3 px-4 py-2.5 transition hover:bg-[#009ED8]/[0.04] sm:px-5">
                             <span
                                 class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#005f82] text-[10px] font-bold text-[#F4C542]">4</span>
@@ -497,7 +493,6 @@ new #[Layout('layouts::app')] #[Title('BMA Student Email Portal | Bandari Mariti
                                     password.</p>
                             </div>
                         </li>
-
                         <li class="flex items-start gap-3 px-4 py-2.5 transition hover:bg-[#009ED8]/[0.04] sm:px-5">
                             <span
                                 class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#005f82] text-[10px] font-bold text-[#F4C542]">5</span>
@@ -507,7 +502,6 @@ new #[Layout('layouts::app')] #[Title('BMA Student Email Portal | Bandari Mariti
                                     Security for self-service recovery.</p>
                             </div>
                         </li>
-
                         <li class="flex items-start gap-3 bg-[#F4C542]/10 px-4 py-2.5 sm:px-5">
                             <span
                                 class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#F4C542] text-[10px] font-extrabold text-[#004b66]">6</span>

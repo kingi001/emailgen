@@ -168,7 +168,6 @@ new #[Layout('layouts::app')] #[Title('Email Portal Dashboard | BMA ICT Admin')]
     }
 };
 ?>
-
 <div class="min-h-screen bg-slate-50/70">
     @php
     $loginToast = session()->pull('toast');
